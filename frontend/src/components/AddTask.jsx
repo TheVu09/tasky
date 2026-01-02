@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { toast } from 'sonner';
+import api from '../lib/axios';
 
 const AddTask = ({ onTaskAdded }) => {
     const [title, setTitle] = useState('');
@@ -18,19 +19,10 @@ const AddTask = ({ onTaskAdded }) => {
         setIsSubmitting(true);
 
         try {
-            const response = await fetch('http://localhost:5001/api/tasks', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ title: title.trim() }),
+            const { data: newTask } = await api.post('/tasks', {
+                title: title.trim()
             });
 
-            if (!response.ok) {
-                throw new Error('Không thể thêm công việc');
-            }
-
-            const newTask = await response.json();
             toast.success('Đã thêm công việc thành công!');
             setTitle('');
             onTaskAdded && onTaskAdded(newTask);

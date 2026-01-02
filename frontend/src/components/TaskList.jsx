@@ -12,6 +12,7 @@ import {
 } from "./ui/dialog";
 import { Input } from './ui/input';
 import { toast } from 'sonner';
+import api from '../lib/axios';
 
 const TaskList = ({ tasks, onTaskUpdated, onTaskDeleted }) => {
     const [editingTask, setEditingTask] = useState(null);
@@ -24,23 +25,12 @@ const TaskList = ({ tasks, onTaskUpdated, onTaskDeleted }) => {
         const completeAt = newStatus === 'complete' ? new Date() : null;
 
         try {
-            const response = await fetch(`http://localhost:5001/api/tasks/${task._id}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    title: task.title,
-                    status: newStatus,
-                    completeAt: completeAt,
-                }),
+            const { data: updatedTask } = await api.put(`/tasks/${task._id}`, {
+                title: task.title,
+                status: newStatus,
+                completeAt: completeAt,
             });
 
-            if (!response.ok) {
-                throw new Error('Không thể cập nhật trạng thái');
-            }
-
-            const updatedTask = await response.json();
             toast.success(newStatus === 'complete' ? 'Đã hoàn thành!' : 'Đã đánh dấu chưa hoàn thành');
             onTaskUpdated && onTaskUpdated(updatedTask);
         } catch (error) {
@@ -62,23 +52,12 @@ const TaskList = ({ tasks, onTaskUpdated, onTaskDeleted }) => {
 
         setIsSubmitting(true);
         try {
-            const response = await fetch(`http://localhost:5001/api/tasks/${editingTask._id}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    title: editTitle.trim(),
-                    status: editingTask.status,
-                    completeAt: editingTask.completeAt,
-                }),
+            const { data: updatedTask } = await api.put(`/tasks/${editingTask._id}`, {
+                title: editTitle.trim(),
+                status: editingTask.status,
+                completeAt: editingTask.completeAt,
             });
 
-            if (!response.ok) {
-                throw new Error('Không thể cập nhật công việc');
-            }
-
-            const updatedTask = await response.json();
             toast.success('Đã cập nhật công việc!');
             onTaskUpdated && onTaskUpdated(updatedTask);
             setEditingTask(null);
@@ -94,13 +73,7 @@ const TaskList = ({ tasks, onTaskUpdated, onTaskDeleted }) => {
     const handleDeleteTask = async (taskId) => {
         setIsSubmitting(true);
         try {
-            const response = await fetch(`http://localhost:5001/api/tasks/${taskId}`, {
-                method: 'DELETE',
-            });
-
-            if (!response.ok) {
-                throw new Error('Không thể xóa công việc');
-            }
+            await api.delete(`/tasks/${taskId}`);
 
             toast.success('Đã xóa công việc!');
             onTaskDeleted && onTaskDeleted(taskId);
@@ -148,8 +121,8 @@ const TaskList = ({ tasks, onTaskUpdated, onTaskDeleted }) => {
                                 <button
                                     onClick={() => handleToggleStatus(task)}
                                     className={`mt-1 flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${task.status === 'complete'
-                                            ? 'bg-green-500 border-green-500'
-                                            : 'border-gray-300 hover:border-primary'
+                                        ? 'bg-green-500 border-green-500'
+                                        : 'border-gray-300 hover:border-primary'
                                         }`}
                                 >
                                     {task.status === 'complete' && (

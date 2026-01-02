@@ -7,6 +7,7 @@ import TaskList from "../components/TaskList";
 import TaskListPagination from "../components/TaskListPagination";
 import Footer from "../components/Footer";
 import { toast } from "sonner";
+import api from "../lib/axios";
 
 const HomePage = () => {
     const [tasks, setTasks] = useState([]);
@@ -24,11 +25,7 @@ const HomePage = () => {
 
     const fetchTasks = async () => {
         try {
-            const response = await fetch('http://localhost:5001/api/tasks');
-            if (!response.ok) {
-                throw new Error('Không thể tải danh sách công việc');
-            }
-            const data = await response.json();
+            const { data } = await api.get('/tasks');
             setTasks(data);
         } catch (error) {
             console.error('Error fetching tasks:', error);
